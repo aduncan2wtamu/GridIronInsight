@@ -1,0 +1,186 @@
+@page
+@model GridIronInsight.App.Pages.PlayerStats.DetailsModel
+@{
+    ViewData["Title"] = "Player Statistics Details";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-user-chart"></i> @Model.PlayerStats.Player.Name Statistics</h1>
+        <div>
+            <a asp-page="./Edit" asp-route-id="@Model.PlayerStats.PlayerStatsId" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a asp-page="./Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+
+    <!-- Player Header Card -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <h3>@Model.PlayerStats.Player.Name</h3>
+                    <p class="mb-1"><strong>Jersey Number:</strong> #@Model.PlayerStats.Player.JerseyNumber</p>
+                    <p class="mb-1"><strong>Position:</strong> <span class="badge bg-secondary">@Model.PlayerStats.Player.Position</span></p>
+                    <p class="mb-1"><strong>Team:</strong> <span class="badge bg-primary">@Model.PlayerStats.Player.Team?.Name</span></p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <h4>@Model.PlayerStats.Season Season</h4>
+                    @{
+                        var totalTouchdowns = Model.PlayerStats.PassingTouchdowns + Model.PlayerStats.RushingTouchdowns + Model.PlayerStats.ReceivingTouchdowns;
+                        var totalYards = Model.PlayerStats.PassingYards + Model.PlayerStats.RushingYards + Model.PlayerStats.ReceivingYards;
+                    }
+                    <div class="d-flex justify-content-end gap-3">
+                        <div class="text-center">
+                            <div class="display-6 fw-bold text-success">@totalTouchdowns</div>
+                            <small class="text-muted">Total TDs</small>
+                        </div>
+                        <div class="text-center">
+                            <div class="display-6 fw-bold text-primary">@totalYards</div>
+                            <small class="text-muted">Total Yards</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Offensive Statistics -->
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-football-ball text-primary"></i> Offensive Statistics</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>Passing:</strong></div>
+                        <div class="col-8">
+                            <div class="mb-2">
+                                <span class="badge bg-info me-2">@Model.PlayerStats.PassingYards yards</span>
+                                <span class="badge bg-success">@Model.PlayerStats.PassingTouchdowns TDs</span>
+                            </div>
+                            <div>
+                                <span class="badge bg-danger">@Model.PlayerStats.Interceptions INTs</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>Rushing:</strong></div>
+                        <div class="col-8">
+                            <span class="badge bg-info me-2">@Model.PlayerStats.RushingYards yards</span>
+                            <span class="badge bg-success">@Model.PlayerStats.RushingTouchdowns TDs</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-4"><strong>Receiving:</strong></div>
+                        <div class="col-8">
+                            <div class="mb-2">
+                                <span class="badge bg-info me-2">@Model.PlayerStats.ReceivingYards yards</span>
+                                <span class="badge bg-success">@Model.PlayerStats.ReceivingTouchdowns TDs</span>
+                            </div>
+                            <div>
+                                <span class="badge bg-secondary">@Model.PlayerStats.Receptions catches</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Defensive Statistics -->
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-shield-alt text-danger"></i> Defensive Statistics</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-6"><strong>Tackles:</strong></div>
+                        <div class="col-6">
+                            <span class="badge bg-primary">@Model.PlayerStats.Tackles</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6"><strong>Sacks:</strong></div>
+                        <div class="col-6">
+                            <span class="badge bg-warning">@Model.PlayerStats.Sacks</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6"><strong>Forced Fumbles:</strong></div>
+                        <div class="col-6">
+                            <span class="badge bg-info">@Model.PlayerStats.ForcedFumbles</span>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-6"><strong>Interceptions:</strong></div>
+                        <div class="col-6">
+                            <span class="badge bg-success">@Model.PlayerStats.Interceptions_Defense</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Special Teams Statistics -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4><i class="fas fa-bullseye text-warning"></i> Special Teams Statistics</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="row mb-3">
+                        <div class="col-6"><strong>Field Goals:</strong></div>
+                        <div class="col-6">
+                            <span class="badge bg-success">@Model.PlayerStats.FieldGoalsMade</span> / 
+                            <span class="badge bg-secondary">@Model.PlayerStats.FieldGoalsAttempted</span>
+                            @if (Model.PlayerStats.FieldGoalsAttempted > 0)
+                            {
+                                var fgPercentage = (double)Model.PlayerStats.FieldGoalsMade / Model.PlayerStats.FieldGoalsAttempted * 100;
+                                <span class="text-muted">(@fgPercentage.ToString("F1")%)</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="row mb-3">
+                        <div class="col-6"><strong>Extra Points:</strong></div>
+                        <div class="col-6">
+                            <span class="badge bg-success">@Model.PlayerStats.ExtraPointsMade</span> / 
+                            <span class="badge bg-secondary">@Model.PlayerStats.ExtraPointsAttempted</span>
+                            @if (Model.PlayerStats.ExtraPointsAttempted > 0)
+                            {
+                                var xpPercentage = (double)Model.PlayerStats.ExtraPointsMade / Model.PlayerStats.ExtraPointsAttempted * 100;
+                                <span class="text-muted">(@xpPercentage.ToString("F1")%)</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="text-center">
+        <a asp-page="./Edit" asp-route-id="@Model.PlayerStats.PlayerStatsId" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Edit Statistics
+        </a>
+        <a asp-page="./Delete" asp-route-id="@Model.PlayerStats.PlayerStatsId" class="btn btn-danger">
+            <i class="fas fa-trash"></i> Delete Statistics
+        </a>
+        <a asp-page="./Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Statistics List
+        </a>
+    </div>
+</div>

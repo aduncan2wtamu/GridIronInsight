@@ -1,0 +1,55 @@
+@page
+@model GridIronInsight.App.Pages.Players.EditModel
+@{
+    ViewData["Title"] = "Edit Player";
+}
+
+<div class="container mt-4">
+    <h1>Edit Player</h1>
+
+    <div class="row">
+        <div class="col-md-6">
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" asp-for="Player.PlayerId" />
+                
+                <div class="mb-3">
+                    <label asp-for="Player.Name" class="form-label"></label>
+                    <input asp-for="Player.Name" class="form-control" />
+                    <span asp-validation-for="Player.Name" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Player.JerseyNumber" class="form-label"></label>
+                    <input asp-for="Player.JerseyNumber" class="form-control" />
+                    <span asp-validation-for="Player.JerseyNumber" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Player.Position" class="form-label"></label>
+                    <select asp-for="Player.Position" class="form-select" asp-items="ViewBag.Positions">
+                        <option value="">Select Position...</option>
+                    </select>
+                    <span asp-validation-for="Player.Position" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Player.TeamId" class="form-label"></label>
+                    <select asp-for="Player.TeamId" class="form-select" asp-items="ViewBag.TeamId">
+                        <option value="">Select Team...</option>
+                    </select>
+                    <span asp-validation-for="Player.TeamId" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <input type="submit" value="Save" class="btn btn-primary" />
+                    <a asp-page="./Details" asp-route-id="@Model.Player.PlayerId" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

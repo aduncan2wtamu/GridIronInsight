@@ -1,0 +1,268 @@
+@page
+@model GridIronInsight.App.Pages.ReportsModel
+@{
+    ViewData["Title"] = "Advanced Reports";
+}
+
+<div class="container mt-4">
+    <h1><i class="fas fa-file-chart-line"></i> Advanced Reports & Analytics</h1>
+    <p class="lead">Comprehensive reporting and data export capabilities</p>
+
+    <!-- Quick Stats Overview -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <div class="display-6">@Model.ReportData["TotalTeams"]</div>
+                    <div>Total Teams</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <div class="display-6">@Model.ReportData["TotalPlayers"]</div>
+                    <div>Total Players</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <div class="display-6">@Model.ReportData["TotalGames"]</div>
+                    <div>Games Played</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <div class="display-6">@(((double)Model.ReportData["AverageScore"]).ToString("F1"))</div>
+                    <div>Avg Score</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export & API Section -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-download"></i> Data Export</h4>
+                </div>
+                <div class="card-body">
+                    <p>Export comprehensive reports to CSV format for external analysis.</p>
+                    <div class="d-grid gap-2">
+                        <a href="/api/reports/export/csv/teams" class="btn btn-primary">
+                            <i class="fas fa-users"></i> Export Teams Report
+                        </a>
+                        <button class="btn btn-success" onclick="exportPlayers()">
+                            <i class="fas fa-user-friends"></i> Export Players Report
+                        </button>
+                        <button class="btn btn-info" onclick="exportGameStats()">
+                            <i class="fas fa-chart-line"></i> Export Game Statistics
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-cogs"></i> API Endpoints</h4>
+                </div>
+                <div class="card-body">
+                    <p>Access detailed reports through our REST API endpoints.</p>
+                    <div class="list-group">
+                        <a href="/api/reports/mvp-calculator" target="_blank" class="list-group-item list-group-item-action">
+                            <i class="fas fa-trophy"></i> MVP Calculator
+                            <small class="text-muted d-block">Calculate MVP candidates with performance scoring</small>
+                        </a>
+                        <button class="list-group-item list-group-item-action" onclick="showTeamReport()">
+                            <i class="fas fa-chart-bar"></i> Team Season Summary
+                            <small class="text-muted d-block">Detailed team performance analysis</small>
+                        </button>
+                        <button class="list-group-item list-group-item-action" onclick="showPlayerReport()">
+                            <i class="fas fa-user-chart"></i> Player Performance Report
+                            <small class="text-muted d-block">Individual player career statistics</small>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Performance Summary -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-table"></i> Team Performance Summary</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Team</th>
+                                    <th>Coach</th>
+                                    <th>Players</th>
+                                    <th>Games</th>
+                                    <th>W-L Record</th>
+                                    <th>Win %</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var team in Model.Teams)
+                                {
+                                    var wins = team.Games.Count(g => g.TeamScore > g.OpponentScore);
+                                    var losses = team.Games.Count(g => g.TeamScore < g.OpponentScore);
+                                    var totalGames = team.Games.Count();
+                                    var winPct = totalGames > 0 ? (double)wins / totalGames * 100 : 0;
+                                    
+                                    <tr>
+                                        <td>
+                                            <strong>@team.Name</strong>
+                                            <br><small class="text-muted">@team.City</small>
+                                        </td>
+                                        <td>@team.Coach</td>
+                                        <td>@team.Players.Count</td>
+                                        <td>@totalGames</td>
+                                        <td>@wins-@losses</td>
+                                        <td>
+                                            <span class="badge @(winPct >= 60 ? "bg-success" : winPct >= 40 ? "bg-warning" : "bg-danger")">
+                                                @winPct.ToString("F1")%
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-info" onclick="getTeamReport(@team.TeamId)">
+                                                <i class="fas fa-chart-line"></i> Report
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-star"></i> Top Performers</h4>
+                </div>
+                <div class="card-body">
+                    @foreach (var player in Model.Players.Take(5))
+                    {
+                        var totalYards = player.GameStats.Sum(gs => gs.PassingYards + gs.RushingYards + gs.ReceivingYards);
+                        var totalTDs = player.GameStats.Sum(gs => gs.PassingTouchdowns + gs.RushingTouchdowns + gs.ReceivingTouchdowns);
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3 p-2 bg-light rounded">
+                            <div>
+                                <div class="fw-bold">@player.Name</div>
+                                <small class="text-muted">@player.Position - @player.Team?.Name</small>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold text-primary">@totalYards yds</div>
+                                <small class="text-success">@totalTDs TDs</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Display Modal -->
+    <div class="modal fade" id="reportModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Report Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="reportContent">
+                    <!-- Report content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function getTeamReport(teamId) {
+            fetch(`/api/reports/team/${teamId}/season-summary`)
+                .then(response => response.json())
+                .then(data => {
+                    const content = `
+                        <h4>${data.teamInfo.name} Season Summary</h4>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>Team Information</h5>
+                                <p><strong>City:</strong> ${data.teamInfo.city}</p>
+                                <p><strong>Coach:</strong> ${data.teamInfo.coach}</p>
+                                <h5>Record</h5>
+                                <p><strong>Wins:</strong> ${data.record.wins}</p>
+                                <p><strong>Losses:</strong> ${data.record.losses}</p>
+                                <p><strong>Ties:</strong> ${data.record.ties}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>Scoring</h5>
+                                <p><strong>Total Points For:</strong> ${data.scoring.totalPointsFor}</p>
+                                <p><strong>Total Points Against:</strong> ${data.scoring.totalPointsAgainst}</p>
+                                <p><strong>Avg Points For:</strong> ${data.scoring.averagePointsFor.toFixed(1)}</p>
+                                <p><strong>Avg Points Against:</strong> ${data.scoring.averagePointsAgainst.toFixed(1)}</p>
+                            </div>
+                        </div>
+                        <h5>Top Performers</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead><tr><th>Player</th><th>Position</th><th>Yards</th><th>TDs</th><th>Games</th></tr></thead>
+                                <tbody>
+                                    ${data.topPerformers.map(p => `
+                                        <tr>
+                                            <td>${p.name}</td>
+                                            <td>${p.position}</td>
+                                            <td>${p.totalYards}</td>
+                                            <td>${p.totalTouchdowns}</td>
+                                            <td>${p.gamesPlayed}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    document.getElementById('reportContent').innerHTML = content;
+                    new bootstrap.Modal(document.getElementById('reportModal')).show();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error loading team report');
+                });
+        }
+
+        function exportPlayers() {
+            // Placeholder for player export functionality
+            alert('Player export functionality would be implemented here');
+        }
+
+        function exportGameStats() {
+            // Placeholder for game stats export functionality
+            alert('Game statistics export functionality would be implemented here');
+        }
+
+        function showTeamReport() {
+            alert('Select a team from the table above to view detailed reports');
+        }
+
+        function showPlayerReport() {
+            alert('Player performance reports available via API endpoints');
+        }
+    </script>
+}

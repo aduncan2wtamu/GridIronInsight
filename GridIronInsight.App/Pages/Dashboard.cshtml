@@ -1,0 +1,238 @@
+@page
+@model GridIronInsight.App.Pages.DashboardModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container mt-4">
+    <h1 class="display-4 mb-4">
+        <i class="fas fa-tachometer-alt"></i> Dashboard
+    </h1>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center bg-primary text-white">
+                <div class="card-body">
+                    <i class="fas fa-users fa-2x mb-2"></i>
+                    <h3>@Model.TotalTeams</h3>
+                    <p class="mb-0">Total Teams</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <i class="fas fa-user-friends fa-2x mb-2"></i>
+                    <h3>@Model.TotalPlayers</h3>
+                    <p class="mb-0">Total Players</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-info text-white">
+                <div class="card-body">
+                    <i class="fas fa-calculator fa-2x mb-2"></i>
+                    <h3>@(Model.TotalTeams > 0 ? Math.Round((double)Model.TotalPlayers / Model.TotalTeams, 1) : 0)</h3>
+                    <p class="mb-0">Avg Players/Team</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-warning text-white">
+                <div class="card-body">
+                    <i class="fas fa-football-ball fa-2x mb-2"></i>
+                    <h3>@Model.TotalGames</h3>
+                    <p class="mb-0">Total Games</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wins/Losses Row -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <i class="fas fa-trophy fa-2x mb-2"></i>
+                    <h3>@Model.Wins</h3>
+                    <p class="mb-0">Wins</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center bg-danger text-white">
+                <div class="card-body">
+                    <i class="fas fa-times fa-2x mb-2"></i>
+                    <h3>@Model.Losses</h3>
+                    <p class="mb-0">Losses</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center bg-info text-white">
+                <div class="card-body">
+                    <i class="fas fa-percentage fa-2x mb-2"></i>
+                    <h3>@(Model.TotalGames > 0 ? Math.Round(((double)Model.Wins / Model.TotalGames) * 100, 1) : 0)%</h3>
+                    <p class="mb-0">Win Percentage</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Players by Position -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-bar"></i> Players by Position</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.PlayersByPosition.Any())
+                    {
+                        @foreach (var position in Model.PlayersByPosition.OrderByDescending(p => p.Value))
+                        {
+                            <div class="mb-2">
+                                <div class="d-flex justify-content-between">
+                                    <span><strong>@position.Key</strong></span>
+                                    <span>@position.Value players</span>
+                                </div>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: @(((double)position.Value / Model.TotalPlayers) * 100)%"
+                                         aria-valuenow="@position.Value" aria-valuemin="0" aria-valuemax="@Model.TotalPlayers">
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No position data available.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Rankings -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5><i class="fas fa-trophy"></i> Teams by Player Count</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.TeamsWithPlayerCounts.Any())
+                    {
+                        @for (int i = 0; i < Model.TeamsWithPlayerCounts.Count; i++)
+                        {
+                            var team = Model.TeamsWithPlayerCounts[i];
+                            var playerCount = team.Players?.Count ?? 0;
+                            <div class="d-flex justify-content-between align-items-center mb-2 p-2 @(i % 2 == 0 ? "bg-light" : "") rounded">
+                                <div>
+                                    <span class="badge bg-secondary me-2">@(i + 1)</span>
+                                    <strong>@team.Name</strong>
+                                    <small class="text-muted">(@team.City)</small>
+                                </div>
+                                <span class="badge bg-primary">@playerCount players</span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No teams available.</p>
+                    }
+                </div>
+                <div class="card-footer">
+                    <a asp-page="/Teams/Index" class="btn btn-primary btn-sm">View All Teams</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Games and Players -->
+    <div class="row mt-4">
+        @if (Model.RecentGames.Any())
+        {
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5><i class="fas fa-calendar-alt"></i> Recent Games</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var game in Model.RecentGames)
+                        {
+                            <div class="d-flex justify-content-between align-items-center mb-2 p-2 border rounded">
+                                <div>
+                                    <strong>@game.Team?.Name vs @game.Opponent</strong><br>
+                                    <small class="text-muted">@game.GameDate.ToString("MMM dd") - @game.HomeOrAway</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge @(game.Result == "Win" ? "bg-success" : game.Result == "Loss" ? "bg-danger" : "bg-warning")">
+                                        @game.TeamScore - @game.OpponentScore
+                                    </span><br>
+                                    <small class="@(game.Result == "Win" ? "text-success" : game.Result == "Loss" ? "text-danger" : "text-warning")">@game.Result</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="card-footer">
+                        <a asp-page="/Games/Index" class="btn btn-primary btn-sm">View All Games</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (Model.RecentPlayers.Any())
+        {
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header">
+                        <h5><i class="fas fa-user-plus"></i> Recently Added Players</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var player in Model.RecentPlayers)
+                        {
+                            <div class="d-flex align-items-center mb-2 p-2 border rounded">
+                                <div class="me-3">
+                                    <span class="badge bg-primary">#@player.JerseyNumber</span>
+                                </div>
+                                <div>
+                                    <strong>@player.Name</strong><br>
+                                    <small class="text-muted">@player.Position - @player.Team?.Name</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="card-footer">
+                        <a asp-page="/Players/Index" class="btn btn-success btn-sm">View All Players</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body text-center">
+                    <a asp-page="/Teams/Create" class="btn btn-primary me-3">
+                        <i class="fas fa-plus"></i> Add New Team
+                    </a>
+                    <a asp-page="/Players/Create" class="btn btn-success me-3">
+                        <i class="fas fa-user-plus"></i> Add New Player
+                    </a>
+                    <a asp-page="/Teams/Index" class="btn btn-info me-3">
+                        <i class="fas fa-list"></i> View All Teams
+                    </a>
+                    <a asp-page="/Players/Index" class="btn btn-warning">
+                        <i class="fas fa-search"></i> Search Players
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

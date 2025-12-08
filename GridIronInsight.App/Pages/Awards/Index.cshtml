@@ -1,0 +1,193 @@
+@page
+@model GridIronInsight.App.Pages.Awards.IndexModel
+@{
+    ViewData["Title"] = "Awards & Recognition";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-trophy"></i> Awards & Recognition</h1>
+        <div>
+            <form method="post" asp-page-handler="GenerateWeeklyAwards" class="d-inline">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-magic"></i> Generate Weekly Awards
+                </button>
+            </form>
+            <a href="/api/reports/mvp-calculator" target="_blank" class="btn btn-info">
+                <i class="fas fa-calculator"></i> MVP Calculator
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Filter Section -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <input type="text" name="searchString" value="@Model.CurrentFilter" 
+                                   class="form-control" placeholder="Search by player or award name...">
+                            <button type="submit" class="btn btn-outline-secondary">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="awardType" class="form-select">
+                            <option value="">All Award Types</option>
+                            <option value="MVP" selected="@(Model.AwardTypeFilter == "MVP")">MVP</option>
+                            <option value="Offensive" selected="@(Model.AwardTypeFilter == "Offensive")">Offensive Player</option>
+                            <option value="Defensive" selected="@(Model.AwardTypeFilter == "Defensive")">Defensive Player</option>
+                            <option value="Special Teams" selected="@(Model.AwardTypeFilter == "Special Teams")">Special Teams</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <a asp-page="./Index" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-times"></i> Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.Awards.Any())
+    {
+        <div class="alert alert-info">
+            <h4><i class="fas fa-info-circle"></i> No Awards Yet</h4>
+            <p>No awards have been generated yet. Click "Generate Weekly Awards" to automatically calculate and assign awards based on recent performance.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var award in Model.Awards)
+            {
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card award-card h-100 @(award.AwardType.ToLower() == "mvp" ? "border-warning" : award.AwardType.ToLower() == "offensive" ? "border-primary" : "border-danger")">
+                        <div class="card-header @(award.AwardType.ToLower() == "mvp" ? "bg-warning" : award.AwardType.ToLower() == "offensive" ? "bg-primary" : "bg-danger") text-white">
+                            <div class="d-flex align-items-center">
+                                <i class="fas @(award.AwardType.ToLower() == "mvp" ? "fa-crown" : award.AwardType.ToLower() == "offensive" ? "fa-football-ball" : "fa-shield-alt") me-2"></i>
+                                <h5 class="mb-0">@award.Name</h5>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <div class="award-player-name">@award.Player.Name</div>
+                                <div class="text-muted">#@award.Player.JerseyNumber - @award.Player.Position</div>
+                                <div><span class="badge bg-secondary">@award.Player.Team?.Name</span></div>
+                            </div>
+                            
+                            <p class="card-text">@award.Description</p>
+                            
+                            <div class="performance-details">
+                                <div class="d-flex justify-content-between">
+                                    <small class="text-muted">Performance Score:</small>
+                                    <strong>@award.PerformanceScore.ToString("F1")</strong>
+                                </div>
+                                @if (!string.IsNullOrEmpty(award.Criteria))
+                                {
+                                    <div class="mt-2">
+                                        <small class="text-muted">Criteria: @award.Criteria</small>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                        <div class="card-footer text-muted">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small><i class="fas fa-calendar"></i> @award.AwardDate.ToString("MMM dd, yyyy")</small>
+                                @if (award.Game != null)
+                                {
+                                    <small><i class="fas fa-football-ball"></i> vs @award.Game.Opponent</small>
+                                }
+                                else
+                                {
+                                    <small><i class="fas fa-trophy"></i> Season Award</small>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <!-- Quick Stats Summary -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-pie"></i> Award Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <div class="display-6 text-warning">@Model.Awards.Count(a => a.AwardType == "MVP")</div>
+                                <div class="text-muted">MVP Awards</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <div class="display-6 text-primary">@Model.Awards.Count(a => a.AwardType == "Offensive")</div>
+                                <div class="text-muted">Offensive Awards</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <div class="display-6 text-danger">@Model.Awards.Count(a => a.AwardType == "Defensive")</div>
+                                <div class="text-muted">Defensive Awards</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <div class="display-6 text-success">@Model.Awards.Count()</div>
+                                <div class="text-muted">Total Awards</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.award-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.award-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+}
+
+.award-player-name {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #333;
+}
+
+.stat-box {
+    padding: 20px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    margin-bottom: 15px;
+}
+
+.performance-details {
+    background-color: #f8f9fa;
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+</style>

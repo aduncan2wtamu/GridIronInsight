@@ -1,0 +1,118 @@
+@page
+@model GridIronInsight.App.Pages.Games.DetailsModel
+@{
+    ViewData["Title"] = "Game Details";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header @(Model.Game.Result == "Win" ? "bg-success" : Model.Game.Result == "Loss" ? "bg-danger" : "bg-warning") text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">@Model.Game.Team?.Name vs @Model.Game.Opponent</h3>
+                        <span class="badge bg-light @(Model.Game.Result == "Win" ? "text-success" : Model.Game.Result == "Loss" ? "text-danger" : "text-warning") fs-6">
+                            @Model.Game.Result
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Date:</dt>
+                                <dd class="col-sm-8">@Model.Game.GameDate.ToString("MMMM dd, yyyy")</dd>
+                                
+                                <dt class="col-sm-4">Time:</dt>
+                                <dd class="col-sm-8">@Model.Game.GameDate.ToString("h:mm tt")</dd>
+                                
+                                <dt class="col-sm-4">Location:</dt>
+                                <dd class="col-sm-8">
+                                    <span class="badge @(Model.Game.HomeOrAway == "Home" ? "bg-primary" : "bg-secondary")">
+                                        @Model.Game.HomeOrAway
+                                    </span>
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-center">
+                                <h2 class="display-4">
+                                    <span class="@(Model.Game.TeamScore > Model.Game.OpponentScore ? "text-success" : Model.Game.TeamScore < Model.Game.OpponentScore ? "text-danger" : "text-warning")">
+                                        @Model.Game.TeamScore
+                                    </span>
+                                    <small class="text-muted">-</small>
+                                    <span class="@(Model.Game.OpponentScore > Model.Game.TeamScore ? "text-success" : Model.Game.OpponentScore < Model.Game.TeamScore ? "text-danger" : "text-warning")">
+                                        @Model.Game.OpponentScore
+                                    </span>
+                                </h2>
+                                <p class="text-muted">Final Score</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    @if (!string.IsNullOrEmpty(Model.Game.Notes))
+                    {
+                        <hr>
+                        <h6>Game Notes:</h6>
+                        <p class="text-muted">@Model.Game.Notes</p>
+                    }
+                </div>
+                <div class="card-footer">
+                    <a asp-page="./Edit" asp-route-id="@Model.Game.GameId" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit Game
+                    </a>
+                    <a asp-page="./Delete" asp-route-id="@Model.Game.GameId" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete Game
+                    </a>
+                    <a asp-page="./Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Games
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-line"></i> Game Statistics</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Game.GamePlayerStats?.Any() == true)
+                    {
+                        <p>Player performance data will be displayed here.</p>
+                        @foreach (var stat in Model.Game.GamePlayerStats.Take(5))
+                        {
+                            <div class="mb-2">
+                                <strong>@stat.Player?.Name</strong><br>
+                                <small>Passing: @stat.PassingYards yds, Rushing: @stat.RushingYards yds</small>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No player statistics recorded for this game yet.</p>
+                        <button class="btn btn-outline-primary btn-sm" disabled>
+                            <i class="fas fa-plus"></i> Add Player Stats
+                        </button>
+                    }
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5><i class="fas fa-users"></i> Team Information</h5>
+                </div>
+                <div class="card-body">
+                    <h6>@Model.Game.Team?.Name</h6>
+                    <p class="text-muted mb-2">
+                        <i class="fas fa-map-marker-alt"></i> @Model.Game.Team?.City<br>
+                        <i class="fas fa-user-tie"></i> Coach: @Model.Game.Team?.Coach
+                    </p>
+                    <a asp-page="/Teams/Details" asp-route-id="@Model.Game.Team?.TeamId" class="btn btn-outline-primary btn-sm">
+                        View Team Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

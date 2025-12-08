@@ -4,7 +4,61 @@
     ViewData["Title"] = "Home page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="hero-section bg-primary text-white p-5 rounded mb-4">
+    <div class="container text-center">
+        <h1 class="display-3 fw-bold">GridIron Insight</h1>
+        <p class="lead">Your complete football team management solution</p>
+        <div class="mt-4">
+            <a asp-page="/Dashboard" class="btn btn-light btn-lg me-3">View Dashboard</a>
+            <a asp-page="/Teams/Index" class="btn btn-outline-light btn-lg me-2">Teams</a>
+            <a asp-page="/Players/Index" class="btn btn-outline-light btn-lg me-2">Players</a>
+            <a asp-page="/Games/Index" class="btn btn-outline-light btn-lg">Games</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Team Management</h5>
+                <p class="card-text">Create and manage football teams with detailed information about coaches and cities.</p>
+                <a asp-page="/Teams/Create" class="btn btn-primary">Add Team</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-user-friends fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Player Roster</h5>
+                <p class="card-text">Track players with jersey numbers, positions, and team assignments.</p>
+                <a asp-page="/Players/Create" class="btn btn-success">Add Player</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-football-ball fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">Game Management</h5>
+                <p class="card-text">Track games, scores, and results throughout the season.</p>
+                <a asp-page="/Games/Create" class="btn btn-warning">Add Game</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6 mx-auto">
+        <div class="card">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-bar fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Analytics Dashboard</h5>
+                <p class="card-text">Get comprehensive insights and statistics about your teams, players, and game performance.</p>
+                <a asp-page="/Dashboard" class="btn btn-info btn-lg">View Dashboard</a>
+            </div>
+        </div>
+    </div>
 </div>

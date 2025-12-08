@@ -1,0 +1,73 @@
+@page
+@model GridIronInsight.App.Pages.Players.DetailsModel
+@{
+    ViewData["Title"] = "Player Details";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h1 class="h3 mb-0">#@Model.Player.JerseyNumber @Model.Player.Name</h1>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Jersey Number:</dt>
+                        <dd class="col-sm-9"><span class="badge bg-primary fs-6">#@Model.Player.JerseyNumber</span></dd>
+                        
+                        <dt class="col-sm-3">Position:</dt>
+                        <dd class="col-sm-9"><span class="badge bg-info fs-6">@Model.Player.Position</span></dd>
+                        
+                        <dt class="col-sm-3">Team:</dt>
+                        <dd class="col-sm-9">
+                            @if (Model.Player.Team != null)
+                            {
+                                <a asp-page="/Teams/Details" asp-route-id="@Model.Player.Team.TeamId" class="text-decoration-none">
+                                    @Model.Player.Team.Name
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">No team assigned</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+                <div class="card-footer">
+                    <a asp-page="./Edit" asp-route-id="@Model.Player.PlayerId" class="btn btn-warning">Edit</a>
+                    <a asp-page="./Delete" asp-route-id="@Model.Player.PlayerId" class="btn btn-danger">Delete</a>
+                    <a asp-page="./Index" class="btn btn-secondary">Back to List</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Team Information</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Player.Team != null)
+                    {
+                        <h6>@Model.Player.Team.Name</h6>
+                        <p class="text-muted mb-2">
+                            <i class="fas fa-map-marker-alt"></i> @Model.Player.Team.City<br>
+                            <i class="fas fa-user-tie"></i> Coach: @Model.Player.Team.Coach
+                        </p>
+                        <a asp-page="/Teams/Details" asp-route-id="@Model.Player.Team.TeamId" class="btn btn-outline-primary btn-sm">
+                            View Team Details
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-muted">This player is not assigned to any team.</p>
+                        <a asp-page="./Edit" asp-route-id="@Model.Player.PlayerId" class="btn btn-primary btn-sm">
+                            Assign Team
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

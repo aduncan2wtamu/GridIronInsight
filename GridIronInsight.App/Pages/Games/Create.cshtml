@@ -1,0 +1,110 @@
+@page
+@model GridIronInsight.App.Pages.Games.CreateModel
+@{
+    ViewData["Title"] = "Add New Game";
+}
+
+<div class="container mt-4">
+    <h1><i class="fas fa-plus"></i> Add New Game</h1>
+
+    <div class="row">
+        <div class="col-md-8">
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Game.TeamId" class="form-label">Team</label>
+                            <select asp-for="Game.TeamId" class="form-select" asp-items="ViewBag.TeamId">
+                                <option value="">Select Team...</option>
+                            </select>
+                            <span asp-validation-for="Game.TeamId" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Game.GameDate" class="form-label">Game Date</label>
+                            <input asp-for="Game.GameDate" type="datetime-local" class="form-control" />
+                            <span asp-validation-for="Game.GameDate" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Game.Opponent" class="form-label">Opponent</label>
+                            <input asp-for="Game.Opponent" class="form-control" placeholder="Enter opponent name..." />
+                            <span asp-validation-for="Game.Opponent" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Game.HomeOrAway" class="form-label">Home or Away</label>
+                            <select asp-for="Game.HomeOrAway" class="form-select">
+                                <option value="Home">Home</option>
+                                <option value="Away">Away</option>
+                            </select>
+                            <span asp-validation-for="Game.HomeOrAway" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Game.TeamScore" class="form-label">Team Score</label>
+                            <input asp-for="Game.TeamScore" type="number" min="0" class="form-control" />
+                            <span asp-validation-for="Game.TeamScore" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Game.OpponentScore" class="form-label">Opponent Score</label>
+                            <input asp-for="Game.OpponentScore" type="number" min="0" class="form-control" />
+                            <span asp-validation-for="Game.OpponentScore" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label asp-for="Game.Notes" class="form-label">Game Notes</label>
+                    <textarea asp-for="Game.Notes" class="form-control" rows="3" placeholder="Optional notes about the game..."></textarea>
+                    <span asp-validation-for="Game.Notes" class="text-danger"></span>
+                </div>
+                
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Game
+                    </button>
+                    <a asp-page="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Games
+                    </a>
+                </div>
+            </form>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle"></i> Game Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Tips for adding games:</strong></p>
+                    <ul>
+                        <li>Select the team from your roster</li>
+                        <li>Enter the exact game date and time</li>
+                        <li>Specify if playing at home or away</li>
+                        <li>Add final scores after the game</li>
+                        <li>Include any relevant notes</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

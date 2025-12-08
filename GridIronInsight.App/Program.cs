@@ -1,4 +1,15 @@
+using GridIronInsight.App.Models;
+using GridIronInsight.App.Data;
+using Microsoft.EntityFrameworkCore;
+
+
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("GridIronContext")
+    ?? throw new InvalidOperationException("Connection string 'GridIronContext' not found.");
+
+builder.Services.AddDbContext<GridIronContext>(options =>
+    options.UseSqlite(connectionString));
+
 
 // Add services to the container.
 builder.Services.AddRazorPages();
@@ -22,5 +33,12 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
+
+// Seed the database
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<GridIronContext>();
+    DbInitializer.Initialize(context);
+}
 
 app.Run();

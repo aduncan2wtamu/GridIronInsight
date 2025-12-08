@@ -1,0 +1,96 @@
+@page
+@model GridIronInsight.App.Pages.Players.IndexModel
+@{
+    ViewData["Title"] = "Players";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="display-4">Players</h1>
+        <a asp-page="Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Player
+        </a>
+    </div>
+
+    <!-- Search and Filter Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="SearchString" class="form-label">Search by Name</label>
+                        <input asp-for="SearchString" class="form-control" placeholder="Enter player name..." />
+                    </div>
+                    <div class="col-md-3">
+                        <label for="PositionFilter" class="form-label">Position</label>
+                        <select asp-for="PositionFilter" class="form-select" asp-items="Model.Positions">
+                            <option value="">All Positions</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="TeamFilter" class="form-label">Team</label>
+                        <select asp-for="TeamFilter" class="form-select" asp-items="Model.Teams">
+                            <option value="">All Teams</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <div class="w-100">
+                            <button type="submit" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-12">
+                        <a asp-page="./Index" class="btn btn-outline-secondary btn-sm">
+                            <i class="fas fa-times"></i> Clear Filters
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Players.Count == 0)
+    {
+        <div class="alert alert-info">
+            <h4>No players found</h4>
+            <p>Get started by <a asp-page="Create">adding your first player</a>.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Jersey #</th>
+                        <th>Name</th>
+                        <th>Position</th>
+                        <th>Team</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var player in Model.Players)
+                    {
+                        <tr>
+                            <td><span class="badge bg-primary">#@player.JerseyNumber</span></td>
+                            <td>@player.Name</td>
+                            <td>@player.Position</td>
+                            <td>@player.Team?.Name</td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-page="Details" asp-route-id="@player.PlayerId" class="btn btn-outline-info">Details</a>
+                                    <a asp-page="Edit" asp-route-id="@player.PlayerId" class="btn btn-outline-warning">Edit</a>
+                                    <a asp-page="Delete" asp-route-id="@player.PlayerId" class="btn btn-outline-danger">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,140 @@
+@page
+@model GridIronInsight.App.Pages.PlayerStats.IndexModel
+@{
+    ViewData["Title"] = "Player Statistics";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-chart-bar"></i> Player Statistics</h1>
+        <a asp-page="Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Stats
+        </a>
+    </div>
+
+    <!-- Search and Filter Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <input type="text" name="searchString" value="@Model.CurrentFilter" 
+                                   class="form-control" placeholder="Search by player or team name...">
+                            <button type="submit" class="btn btn-outline-secondary">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="teamFilter" class="form-select">
+                            <option value="">All Teams</option>
+                            @foreach (var team in Model.Teams)
+                            {
+                                <option value="@team.TeamId" selected="@(Model.SelectedTeam == team.TeamId)">
+                                    @team.Name
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <a asp-page="./Index" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-times"></i> Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.PlayerStats.Any())
+    {
+        <div class="alert alert-info">
+            <h4><i class="fas fa-info-circle"></i> No Statistics Found</h4>
+            <p>No player statistics match your search criteria. Try adjusting your filters or <a asp-page="Create">add new statistics</a>.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Player</th>
+                                <th>Team</th>
+                                <th>Season</th>
+                                <th>Position</th>
+                                <th>Pass Yds</th>
+                                <th>Pass TD</th>
+                                <th>Rush Yds</th>
+                                <th>Rush TD</th>
+                                <th>Rec Yds</th>
+                                <th>Rec TD</th>
+                                <th>Total TD</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.PlayerStats)
+                            {
+                                var totalTouchdowns = item.PassingTouchdowns + item.RushingTouchdowns + item.ReceivingTouchdowns;
+                                var totalYards = item.PassingYards + item.RushingYards + item.ReceivingYards;
+                                
+                                <tr>
+                                    <td>
+                                        <strong>@Html.DisplayFor(modelItem => item.Player.Name)</strong>
+                                        <br>
+                                        <small class="text-muted">#@item.Player.JerseyNumber</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">@item.Player.Team?.Name</span>
+                                    </td>
+                                    <td>@Html.DisplayFor(modelItem => item.Season)</td>
+                                    <td>
+                                        <span class="badge bg-secondary">@item.Player.Position</span>
+                                    </td>
+                                    <td>@Html.DisplayFor(modelItem => item.PassingYards)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.PassingTouchdowns)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.RushingYards)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.RushingTouchdowns)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.ReceivingYards)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.ReceivingTouchdowns)</td>
+                                    <td>
+                                        <span class="badge @(totalTouchdowns >= 5 ? "bg-success" : totalTouchdowns >= 2 ? "bg-warning" : "bg-secondary")">
+                                            @totalTouchdowns
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a asp-page="./Details" asp-route-id="@item.PlayerStatsId" class="btn btn-sm btn-outline-info">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a asp-page="./Edit" asp-route-id="@item.PlayerStatsId" class="btn btn-sm btn-outline-warning">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a asp-page="./Delete" asp-route-id="@item.PlayerStatsId" class="btn btn-sm btn-outline-danger">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <small class="text-muted">
+                Showing @Model.PlayerStats.Count player statistics record(s)
+                @if (!string.IsNullOrEmpty(Model.CurrentFilter) || Model.SelectedTeam.HasValue)
+                {
+                    <text> matching your search criteria</text>
+                }
+            </small>
+        </div>
+    }
+</div>

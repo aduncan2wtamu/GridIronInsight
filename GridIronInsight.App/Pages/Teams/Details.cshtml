@@ -1,0 +1,63 @@
+@page
+@model GridIronInsight.App.Pages.Teams.DetailsModel
+@{
+    ViewData["Title"] = "Team Details";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h3 mb-0">@Model.Team.Name</h1>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">City:</dt>
+                        <dd class="col-sm-9">@Model.Team.City</dd>
+                        
+                        <dt class="col-sm-3">Coach:</dt>
+                        <dd class="col-sm-9">@Model.Team.Coach</dd>
+                        
+                        <dt class="col-sm-3">Total Players:</dt>
+                        <dd class="col-sm-9">@Model.Team.Players?.Count</dd>
+                    </dl>
+                </div>
+                <div class="card-footer">
+                    <a asp-page="./Edit" asp-route-id="@Model.Team.TeamId" class="btn btn-warning">Edit</a>
+                    <a asp-page="./Index" class="btn btn-secondary">Back to List</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Team Roster</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Team.Players?.Any() == true)
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var player in Model.Team.Players.OrderBy(p => p.JerseyNumber))
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>#@player.JerseyNumber</strong> @player.Name
+                                        <br><small class="text-muted">@player.Position</small>
+                                    </div>
+                                    <a asp-page="/Players/Details" asp-route-id="@player.PlayerId" class="btn btn-sm btn-outline-primary">View</a>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No players assigned to this team yet.</p>
+                        <a asp-page="/Players/Create" class="btn btn-primary">Add Player</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

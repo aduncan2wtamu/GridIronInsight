@@ -1,0 +1,160 @@
+@page
+@model GridIronInsight.App.Pages.GamePlayerStats.CreateModel
+@{
+    ViewData["Title"] = "Add Game Player Statistics";
+}
+
+<div class="container mt-4">
+    <h1><i class="fas fa-plus-circle"></i> Add Game Player Statistics</h1>
+
+    <div class="row">
+        <div class="col-md-10">
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4>Game & Player Selection</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.GameId" class="form-label">Game</label>
+                                    <select asp-for="GamePlayerStats.GameId" class="form-select" asp-items="ViewBag.GameId">
+                                        <option value="">Select Game...</option>
+                                    </select>
+                                    <span asp-validation-for="GamePlayerStats.GameId" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.PlayerId" class="form-label">Player</label>
+                                    <select asp-for="GamePlayerStats.PlayerId" class="form-select" asp-items="ViewBag.PlayerId">
+                                        <option value="">Select Player...</option>
+                                    </select>
+                                    <span asp-validation-for="GamePlayerStats.PlayerId" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4><i class="fas fa-football-ball"></i> Offensive Performance</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h5>Passing</h5>
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.PassingYards" class="form-label">Passing Yards</label>
+                                    <input asp-for="GamePlayerStats.PassingYards" type="number" min="0" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.PassingYards" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.PassingTouchdowns" class="form-label">Passing TDs</label>
+                                    <input asp-for="GamePlayerStats.PassingTouchdowns" type="number" min="0" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.PassingTouchdowns" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.Interceptions" class="form-label">Interceptions Thrown</label>
+                                    <input asp-for="GamePlayerStats.Interceptions" type="number" min="0" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.Interceptions" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h5>Rushing</h5>
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.RushingYards" class="form-label">Rushing Yards</label>
+                                    <input asp-for="GamePlayerStats.RushingYards" type="number" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.RushingYards" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.RushingTouchdowns" class="form-label">Rushing TDs</label>
+                                    <input asp-for="GamePlayerStats.RushingTouchdowns" type="number" min="0" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.RushingTouchdowns" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.RushingAttempts" class="form-label">Rushing Attempts</label>
+                                    <input asp-for="GamePlayerStats.RushingAttempts" type="number" min="0" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.RushingAttempts" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h5>Receiving</h5>
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.ReceivingYards" class="form-label">Receiving Yards</label>
+                                    <input asp-for="GamePlayerStats.ReceivingYards" type="number" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.ReceivingYards" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.ReceivingTouchdowns" class="form-label">Receiving TDs</label>
+                                    <input asp-for="GamePlayerStats.ReceivingTouchdowns" type="number" min="0" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.ReceivingTouchdowns" class="text-danger"></span>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.Receptions" class="form-label">Receptions</label>
+                                    <input asp-for="GamePlayerStats.Receptions" type="number" min="0" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.Receptions" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4><i class="fas fa-shield-alt"></i> Defensive Performance</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.Tackles" class="form-label">Tackles</label>
+                                    <input asp-for="GamePlayerStats.Tackles" type="number" min="0" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.Tackles" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.Sacks" class="form-label">Sacks</label>
+                                    <input asp-for="GamePlayerStats.Sacks" type="number" step="0.5" min="0" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.Sacks" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.ForcedFumbles" class="form-label">Forced Fumbles</label>
+                                    <input asp-for="GamePlayerStats.ForcedFumbles" type="number" min="0" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.ForcedFumbles" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label asp-for="GamePlayerStats.Interceptions_Defense" class="form-label">Interceptions</label>
+                                    <input asp-for="GamePlayerStats.Interceptions_Defense" type="number" min="0" class="form-control" />
+                                    <span asp-validation-for="GamePlayerStats.Interceptions_Defense" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Save Game Statistics
+                    </button>
+                    <a asp-page="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
